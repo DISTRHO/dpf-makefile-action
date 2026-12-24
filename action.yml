@@ -217,7 +217,7 @@ runs:
       shell: bash
       run: |
         # custom repos
-        wget https://launchpad.net/~kxstudio-debian/+archive/kxstudio/+files/kxstudio-repos_11.2.0_all.deb
+        wget -t 3 --retry-on-host-error --waitretry=5 https://launchpad.net/~kxstudio-debian/+archive/kxstudio/+files/kxstudio-repos_11.2.0_all.deb
         ${SUDO} dpkg -i kxstudio-repos_11.2.0_all.deb
         ${SUDO} apt-get update -qq
         # build-deps
@@ -240,14 +240,16 @@ runs:
       run: |
         ${SUDO} apt-get update -qq
         ${SUDO} apt-get install -yqq libedit2 libmicrohttpd12 liboscpack1 libsndfile1 python3-pip python3-venv wget
-        mkdir -p ~/faustdebs
-        wget -c -P ~/faustdebs \
-          http://mirrors.kernel.org/ubuntu/pool/main/l/llvm-toolchain-10/libllvm10_10.0.0-4ubuntu1_amd64.deb \
-          http://mirrors.kernel.org/ubuntu/pool/main/libf/libffi/libffi7_3.3-4_amd64.deb \
-          https://launchpad.net/~kxstudio-debian/+archive/ubuntu/toolchain/+files/libfaust2t64_2.85.5+ds0-1_amd64.deb \
-          https://launchpad.net/~kxstudio-debian/+archive/ubuntu/toolchain/+files/faust_2.85.5+ds0-1_amd64.deb \
-          https://launchpad.net/~kxstudio-debian/+archive/ubuntu/toolchain/+files/faust-common_2.85.5+ds0-1_all.deb \
-          https://launchpad.net/~kxstudio-debian/+archive/ubuntu/toolchain/+files/faust_2.85.5+ds0-1_amd64.deb
+        if [ ! -d ~/faustdebs ]; then
+          mkdir -p ~/faustdebs
+          wget -t 3 --retry-on-host-error --waitretry=5 -P ~/faustdebs \
+            http://mirrors.kernel.org/ubuntu/pool/main/l/llvm-toolchain-10/libllvm10_10.0.0-4ubuntu1_amd64.deb \
+            http://mirrors.kernel.org/ubuntu/pool/main/libf/libffi/libffi7_3.3-4_amd64.deb \
+            https://launchpad.net/~kxstudio-debian/+archive/ubuntu/toolchain/+files/libfaust2t64_2.85.5+ds0-1_amd64.deb \
+            https://launchpad.net/~kxstudio-debian/+archive/ubuntu/toolchain/+files/faust_2.85.5+ds0-1_amd64.deb \
+            https://launchpad.net/~kxstudio-debian/+archive/ubuntu/toolchain/+files/faust-common_2.85.5+ds0-1_all.deb \
+            https://launchpad.net/~kxstudio-debian/+archive/ubuntu/toolchain/+files/faust_2.85.5+ds0-1_amd64.deb
+        fi
         ${SUDO} dpkg -i ~/faustdebs/*.deb
         mkdir -p ~/.local/bin ~/.local/share
         python3 -m venv ~/.local/share/pipx-venv
